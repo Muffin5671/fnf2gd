@@ -1,0 +1,14 @@
+{
+  "fnfSettings": {
+    "chartType": "fnfc",
+    "fnfcFilePath": "safebattery-unfinished.fnfc",
+    "metadataFilePath": "safebattery-metadata.json",
+    "chartFilePath": "safebattery-chart.json",
+    "chartDifficulty": "hard"
+  },
+  "gdSettings": {
+    "levelName": "FNF to GD",
+    "levelDesc": "This level is a Friday Night Funkin' chart viewer. :easy:",
+    "outputFilePath": "output.gdlvl"
+  }
+}
