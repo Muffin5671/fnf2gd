@@ -7,8 +7,8 @@
     "chartDifficulty": "hard"
   },
   "gdSettings": {
-    "levelName": "FNF to GD",
+    "levelName": "FNF2GD",
     "levelDesc": "This level is a Friday Night Funkin' chart viewer. :easy:",
-    "outputFilePath": "output.gdlvl"
+    "outputFilePath": "FNF2GD.gdlvl"
   }
 }

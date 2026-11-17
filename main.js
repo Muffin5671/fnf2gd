@@ -1,5 +1,6 @@
 const fs = require("fs/promises");
 const JSZip = require("jszip");
+const pako = require("pako");
 
 
 
@@ -46,6 +47,24 @@ async function getSongData() {
 
 
 
+function generateGdlvl(levelName, levelDesc, levelData) {
+  const compressedLevelData = gzip(levelData);
+  const xml = `<?xml version="1.0"?><plist version="1.0" gjver="2.0"><dict><k>kCEK</k><i>4</i><k>k2</k><s>${levelName}</s><k>k4</k><s>${compressedLevelData}</s><k>k3</k><s>${Buffer.from(levelDesc).toString("base64")}</s><k>k101</k><s>0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0</s><k>k13</k><t /><k>k21</k><i>2</i><k>k80</k><i>5</i><k>k156</k><s>1,1,0,0,0,0,0,0,0,373,0,0,0,0,0,0,0,0,16,2,1792435004,0,0</s><k>k50</k><i>51</i><k>k48</k><i>1</i><k>kI1</k><r>91.0975</r><k>kI2</k><r>62.7073</r><k>kI3</k><r>1</r><k>kI7</k><i>-1</i><k>kI6</k><d><k>0</k><s>0</s><k>1</k><s>0</s><k>2</k><s>0</s><k>3</k><s>0</s><k>4</k><s>0</s><k>5</k><s>0</s><k>6</k><s>0</s><k>7</k><s>0</s><k>8</k><s>0</s><k>9</k><s>0</s><k>10</k><s>0</s><k>11</k><s>0</s><k>12</k><s>0</s><k>13</k><s>0</s></d></dict></plist>`;
+
+  return gzip(xml);
+}
+
+function gzip(str) {
+  const compressed = pako.gzip(str);
+  const base64 = Buffer.from(compressed).toString("base64")
+    .replace(/\//g, "_")
+    .replace(/\+/g, "-");
+  
+  return base64;
+}
+
+
+
 async function convert() {
   const config = await getConfig();
   const chartDifficulty = config.fnfSettings.chartDifficulty;
@@ -82,9 +101,9 @@ async function convert() {
   
   notes.forEach(note => {
     const obj = mappedNotes[note.d % 4];
-    const objStr = `1,${obj.objId},2,${(note.t / fnf.metadata.timeChanges[0].bpm) + 255},3,${obj.yPos},6,${obj.dir},32,1.5,41,1,43,${obj.color.h}a${obj.color.s}a${obj.color.b}a1a0;`;
+    const objStr = `1,${obj.objId},2,${(note.t / fnf.metadata.timeChanges[0].bpm) * 30 + 255},3,${obj.yPos},6,${obj.dir},32,1.5,41,1,43,${obj.color.h}a${obj.color.s}a${obj.color.b}a1a0;`;
     gd += objStr;
-    console.log(objStr)
+    // console.log(objStr);
   });
 
   events.forEach(event => {
@@ -92,7 +111,11 @@ async function convert() {
   });
 
 
-  fs.writeFile(config.gdSettings.outputFilePath, gd);
+  
+  const { levelName, levelDesc, outputFilePath } = config.gdSettings;
+  
+  fs.writeFile(outputFilePath, generateGdlvl(levelName, levelDesc, gd));
+  console.log("Saved level to", outputFilePath);
 }
 
 
