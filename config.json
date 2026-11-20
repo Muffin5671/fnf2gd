@@ -1,14 +1,16 @@
 {
   "fnfSettings": {
-    "chartType": "fnfc",
-    "fnfcFilePath": "safebattery-unfinished.fnfc",
-    "metadataFilePath": "safebattery-metadata.json",
-    "chartFilePath": "safebattery-chart.json",
+    "chartType": "separateFiles",
+    "fnfcFilePath": "song.fnfc",
+    "metadataFilePath": "song-metadata.json",
+    "chartFilePath": "song-chart.json",
     "chartDifficulty": "hard"
   },
+  
   "gdSettings": {
     "levelName": "FNF2GD",
     "levelDesc": "This level is a Friday Night Funkin' chart viewer. :easy:",
+    "songID": 1009583,
     "outputFilePath": "FNF2GD.gdlvl"
   }
 }

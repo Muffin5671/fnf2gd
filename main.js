@@ -1,67 +1,8 @@
 const fs = require("fs/promises");
 const JSZip = require("jszip");
-const pako = require("pako");
+const bytes = require("bytes");
 
-
-
-async function getConfig() {
-  const data = await fs.readFile("config.json", "utf8");
-  return JSON.parse(data);
-}
-
-
-
-async function getSongData() {
-  const config = await getConfig();
-  const { chartType, fnfcFilePath, metadataFilePath, chartFilePath } = config.fnfSettings;
-
-  
-  let metadata;
-  let chart;
-  
-  switch (chartType) {
-    case "separateFiles":
-      metadata = JSON.parse(await fs.readFile(metadataFilePath, "utf8"));
-      chart = JSON.parse(await fs.readFile(chartFilePath, "utf8"));
-
-      break;
-
-
-    case "fnfc":
-      const fnfc = fs.readFile(fnfcFilePath);
-
-      const zip = new JSZip();
-      const loadedZip = await zip.loadAsync(fnfc);
-
-      const manifest = JSON.parse(await loadedZip.file("manifest.json").async("text"));
-      const songId = manifest.songId;
-
-      metadata = JSON.parse(await loadedZip.file(`${songId}-metadata.json`).async("text"));
-      chart = JSON.parse(await loadedZip.file(`${songId}-chart.json`).async("text"));
-
-      break;
-  }
-
-  return { metadata, chart };
-}
-
-
-
-function generateGdlvl(levelName, levelDesc, levelData) {
-  const compressedLevelData = gzip(levelData);
-  const xml = `<?xml version="1.0"?><plist version="1.0" gjver="2.0"><dict><k>kCEK</k><i>4</i><k>k2</k><s>${levelName}</s><k>k4</k><s>${compressedLevelData}</s><k>k3</k><s>${Buffer.from(levelDesc).toString("base64")}</s><k>k101</k><s>0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0</s><k>k13</k><t /><k>k21</k><i>2</i><k>k80</k><i>5</i><k>k156</k><s>1,1,0,0,0,0,0,0,0,373,0,0,0,0,0,0,0,0,16,2,1792435004,0,0</s><k>k50</k><i>51</i><k>k48</k><i>1</i><k>kI1</k><r>91.0975</r><k>kI2</k><r>62.7073</r><k>kI3</k><r>1</r><k>kI7</k><i>-1</i><k>kI6</k><d><k>0</k><s>0</s><k>1</k><s>0</s><k>2</k><s>0</s><k>3</k><s>0</s><k>4</k><s>0</s><k>5</k><s>0</s><k>6</k><s>0</s><k>7</k><s>0</s><k>8</k><s>0</s><k>9</k><s>0</s><k>10</k><s>0</s><k>11</k><s>0</s><k>12</k><s>0</s><k>13</k><s>0</s></d></dict></plist>`;
-
-  return gzip(xml);
-}
-
-function gzip(str) {
-  const compressed = pako.gzip(str);
-  const base64 = Buffer.from(compressed).toString("base64")
-    .replace(/\//g, "_")
-    .replace(/\+/g, "-");
-  
-  return base64;
-}
+const { getConfig, getSongData, generateGdlvl, gzip } = require("./utils.js");
 
 
 
@@ -112,10 +53,11 @@ async function convert() {
 
 
   
-  const { levelName, levelDesc, outputFilePath } = config.gdSettings;
-  
-  fs.writeFile(outputFilePath, generateGdlvl(levelName, levelDesc, gd));
-  console.log("Saved level to", outputFilePath);
+  const { levelName, levelDesc, songID, outputFilePath } = config.gdSettings;
+
+  const gdlvl = generateGdlvl(levelName, levelDesc, gd, songID);
+  fs.writeFile(outputFilePath, gdlvl);
+  console.log("Saved level to", outputFilePath, "size:", bytes(Buffer.byteLength(gdlvl), { decimalPlaces: 2 }));
 }
 
 
