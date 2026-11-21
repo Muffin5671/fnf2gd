@@ -26,13 +26,13 @@ async function getSongData() {
   const config = await getConfig();
   
   // snake_case looks awkward but its what I used in config.yaml
-  const { chart_type, fnfc_file_path, metadata_file_path, chart_file_path } = config[0].fnf_settings;
+  const { import_type, fnfc_file_path, metadata_file_path, chart_file_path } = config[0].fnf_settings;
 
   
   let metadata;
   let chart;
   
-  switch (chart_type) {
+  switch (import_type) {
     case "separate_files":
       try {
         metadata = JSON.parse(await fs.readFile(metadata_file_path, "utf8"));

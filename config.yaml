@@ -11,13 +11,13 @@
     # Settings for the FNF input song
 
     # Available types: separate_files, and fnfc
-    chart_type: separate_files
+    import_type: separate_files
     
-    # Required if chart_type is set to separate_files
+    # Required if import_type is set to separate_files
     metadata_file_path: plastic-metadata.json
     chart_file_path: plastic-chart.json
     
-    # Required if chart_type is set to fnfc
+    # Required if import_type is set to fnfc
     fnfc_file_path: song.fnfc
     
     # The difficulty from the chart to read.
