@@ -6,11 +6,18 @@ const yaml = require("js-yaml");
 
 
 async function getConfig() {
-  const filePath = path.join(__dirname, "config.yaml");
-  const data = await fs.readFile(filePath, "utf8");
-  const parsed = yaml.load(data);
+  try {
+    const filePath = path.join(__dirname, "config.yaml");
+    const data = await fs.readFile(filePath, "utf8");
+    const parsed = yaml.load(data);
 
-  return parsed;
+    return parsed;
+  } catch (e) {
+    if (e.code === "ENOENT") {
+      console.error("Couldn't find config.yaml. If you deleted it, redownload it from https://github.com/Muffin5671/fnf2gd/blob/main/config.yaml!");
+      process.exit(1);
+    }
+  }
 }
 
 
@@ -27,8 +34,15 @@ async function getSongData() {
   
   switch (chart_type) {
     case "separate_files":
-      metadata = JSON.parse(await fs.readFile(metadata_file_path, "utf8"));
-      chart = JSON.parse(await fs.readFile(chart_file_path, "utf8"));
+      try {
+        metadata = JSON.parse(await fs.readFile(metadata_file_path, "utf8"));
+        chart = JSON.parse(await fs.readFile(chart_file_path, "utf8"));
+      } catch (e) {
+        if (e.code === "ENOENT") {
+          console.error(`Couldn't find ${e.path}. Make sure the file exists and you didn't make a typo!`);
+          process.exit(1);
+        }
+      }
 
       break;
 
