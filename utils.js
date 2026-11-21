@@ -1,35 +1,40 @@
 const fs = require("fs/promises");
 const path = require("path");
 const pako = require("pako");
+const yaml = require("js-yaml");
 
 
 
 async function getConfig() {
-  const filePath = path.join(__dirname, "config.json");
+  const filePath = path.join(__dirname, "config.yaml");
   const data = await fs.readFile(filePath, "utf8");
-  return JSON.parse(data);
+  const parsed = yaml.load(data);
+
+  return parsed;
 }
 
 
 
 async function getSongData() {
   const config = await getConfig();
-  const { chartType, fnfcFilePath, metadataFilePath, chartFilePath } = config.fnfSettings;
+  
+  // snake_case looks awkward but its what I used in config.yaml
+  const { chart_type, fnfc_file_path, metadata_file_path, chart_file_path } = config[0].fnf_settings;
 
   
   let metadata;
   let chart;
   
-  switch (chartType) {
-    case "separateFiles":
-      metadata = JSON.parse(await fs.readFile(metadataFilePath, "utf8"));
-      chart = JSON.parse(await fs.readFile(chartFilePath, "utf8"));
+  switch (chart_type) {
+    case "separate_files":
+      metadata = JSON.parse(await fs.readFile(metadata_file_path, "utf8"));
+      chart = JSON.parse(await fs.readFile(chart_file_path, "utf8"));
 
       break;
 
 
     case "fnfc":
-      const fnfc = fs.readFile(fnfcFilePath);
+      const fnfc = fs.readFile(fnfc_file_path);
 
       const zip = new JSZip();
       const loadedZip = await zip.loadAsync(fnfc);
