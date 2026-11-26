@@ -2,7 +2,7 @@ const fs = require("fs/promises");
 const JSZip = require("jszip");
 const bytes = require("bytes");
 
-const { getConfig, getSongData, generateGdlvl, gzip } = require("./utils.js");
+const { getConfig, getSongData, generateGdlvl } = require("./utils.js");
 
 
 
@@ -103,11 +103,11 @@ async function convert() {
 
     const calcXPos = calculateXPos(note.t, fnf.metadata.timeChanges[0].bpm);
     
-    const objStr = `1,${obj.objId},2,${calcXPos},3,${obj.yPos},6,${obj.dir},32,1.5,41,1,43,${obj.color.h}a${obj.color.s}a${obj.color.b}a1a0;`;
+    const objStr = `1,${obj.objId},2,${calcXPos},3,${obj.yPos},6,${obj.dir},20,${note.d > 3 ? 2 : 1},32,1.5,41,1,43,${obj.color.h}a${obj.color.s}a${obj.color.b}a1a0;`;
     gd += objStr;
 
     if (config[2].debug.gd_log_objects) {
-      console.log(`Placed ${obj.name} note at X: ${calcXPos.toLocaleString()}, Y: ${obj.yPos.toLocaleString()}`);
+      console.log(`Placed ${note.d > 3 ? "an opponent" : "a player"} ${obj.name} note at X: ${calcXPos.toLocaleString()}, Y: ${obj.yPos.toLocaleString()}`);
     }
   });
 
@@ -118,7 +118,7 @@ async function convert() {
     gd += objStr;
 
     if (config[2].debug.gd_log_objects) {
-      console.log(`Placed ${event.e} event at X: ${calcXPos.toLocaleString()}, Y: 45`);
+      console.log(`Placed a ${event.e} event at X: ${calcXPos.toLocaleString()}, Y: 45`);
     }
   });
 
