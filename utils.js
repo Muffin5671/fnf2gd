@@ -9,12 +9,20 @@ async function getConfig() {
   try {
     const filePath = path.join(__dirname, "config.yaml");
     const data = await fs.readFile(filePath, "utf8");
-    const parsed = yaml.load(data);
+    let parsed;
+    try {
+      parsed = yaml.load(data);
+    } catch (e) {
+      
+    }
 
     return parsed;
   } catch (e) {
     if (e.code === "ENOENT") {
       console.error("Couldn't find config.yaml. If you deleted it, redownload it from https://github.com/Muffin5671/fnf2gd/blob/main/config.yaml!");
+      process.exit(1);
+    } else {
+      console.error(`Failed to get ${e.path}, error code: ${e.code}`);
       process.exit(1);
     }
   }
@@ -40,6 +48,9 @@ async function getSongData() {
       } catch (e) {
         if (e.code === "ENOENT") {
           console.error(`Couldn't find ${e.path}. Make sure the file exists and you didn't make a typo!`);
+          process.exit(1);
+        } else {
+          console.error(`Failed to get ${e.path}, error code: ${e.code}`);
           process.exit(1);
         }
       }

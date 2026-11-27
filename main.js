@@ -5,7 +5,6 @@ const bytes = require("bytes");
 const { getConfig, getSongData, generateGdlvl } = require("./utils.js");
 
 
-
 async function convert() {
   const config = await getConfig();
   const chartDifficulty = config[0].fnf_settings.chart_difficulty;
