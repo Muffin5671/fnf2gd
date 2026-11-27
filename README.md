@@ -1,4 +1,6 @@
-<img src="logo-small.png">
+<div align="center">
+  <img src="logo-small.png">
+</div>
 
 ---
 
