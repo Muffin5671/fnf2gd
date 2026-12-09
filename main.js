@@ -1,13 +1,16 @@
-const fs = require("fs/promises");
+const fs = require("node:fs/promises");
 const JSZip = require("jszip");
 const bytes = require("bytes");
 
 const { getConfig, getSongData, generateGdlvl } = require("./utils.js");
 
 
+const GRID_SPACE = 30;
+
+
 async function convert() {
   const config = await getConfig();
-  const chartDifficulty = config[0].fnf_settings.chart_difficulty;
+  const chartDifficulty = config.fnf_settings.chart_difficulty;
   
   const fnf = await getSongData();
   
@@ -24,9 +27,14 @@ async function convert() {
   ];
 
 
+  /*
+    This part of the code below exists but isn't used yet...
+    This will be for when/if I add a grid
+  */
+  
   let gridColor1;
   let gridColor2;
-  switch (config[1].gd_settings.grid_theme) {
+  switch (config.gd_settings.grid_theme ?? "light") {
     case "light":
       gridColor1 = {
         h: 0,
@@ -94,7 +102,7 @@ async function convert() {
     const noteTimeDiv = (noteTime / 1000);
     const bpmCalc = ((bpm / 60) * 4);
     
-    return Math.round((noteTimeDiv * (bpmCalc * 30)) + 255);
+    return Math.round((noteTimeDiv * (bpmCalc * GRID_SPACE)) + 255);
   }
   
   notes.forEach(note => {
@@ -105,7 +113,19 @@ async function convert() {
     const objStr = `1,${obj.objId},2,${calcXPos},3,${obj.yPos},6,${obj.dir},20,${note.d > 3 ? 2 : 1},32,1.5,41,1,43,${obj.color.h}a${obj.color.s}a${obj.color.b}a1a0;`;
     gd += objStr;
 
-    if (config[2].debug.gd_log_objects) {
+    if (note.l > 0) { // sustain note thing
+      let calcXPosSustain = calcXPos;
+
+      const scaleX = note.l / 500 * 3.8;
+      const offsetX = ((GRID_SPACE * (scaleX - 1)) / 2);
+
+      calcXPosSustain += offsetX;
+
+      const sustainObjStr = `1,${1756},2,${calcXPosSustain + 15},3,${obj.yPos},6,${-90},20,${note.d > 3 ? 1 : 2},32,1.5,41,1,43,${obj.color.h}a${obj.color.s}a${obj.color.b}a1a0,129,${scaleX};`;
+      gd += sustainObjStr;
+    }
+    
+    if (config.debug.gd_log_objects) {
       console.log(`Placed ${note.d > 3 ? "an opponent" : "a player"} ${obj.name} note at X: ${calcXPos.toLocaleString()}, Y: ${obj.yPos.toLocaleString()}`);
     }
   });
@@ -113,20 +133,21 @@ async function convert() {
   events.forEach(event => {
     const calcXPos = calculateXPos(event.t, fnf.metadata.timeChanges[0].bpm);
     
-    const objStr = `1,3624,2,${calcXPos},3,45;1,914,2,${calcXPos},3,45,31,${Buffer.from(event.e).toString("base64")},32,0.25;`;
+    const objStr = `1,${3624},2,${calcXPos},3,${45};1,914,2,${calcXPos},3,${45},31,${Buffer.from(event.e).toString("base64")},32,${0.25};`;
     gd += objStr;
 
-    if (config[2].debug.gd_log_objects) {
+    if (config.debug.gd_log_objects) {
       console.log(`Placed a ${event.e} event at X: ${calcXPos.toLocaleString()}, Y: 45`);
     }
   });
 
 
   
-  const { level_name, level_desc, song_id, output_file_path } = config[1].gd_settings;
+  const { level_name, level_desc, song_id, output_file_path } = config.gd_settings;
 
   const gdlvl = generateGdlvl(level_name, level_desc, gd, song_id);
   fs.writeFile(output_file_path, gdlvl);
+  
   console.log("Saved level to", output_file_path, "size:", bytes(Buffer.byteLength(gdlvl), { decimalPlaces: 2 }));
 
   
