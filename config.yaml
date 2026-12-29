@@ -35,9 +35,11 @@ gd_settings:
   song_id: 1009583
 
   # If the grid theme should be light or dark
+  # This property will be used in the future
   grid_theme: light
 
-  output_file_path: FNF2GD.gdlvl
+  # Where the script should save the generated GD level
+  output_file_path: fnf2gd.gdlvl
 
 
 

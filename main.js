@@ -1,10 +1,10 @@
 const fs = require("node:fs/promises");
-const JSZip = require("jszip");
 const bytes = require("bytes");
 
 const { getConfig, getSongData, generateGdlvl } = require("./utils.js");
 
 
+const VERSION = "1.0.0";
 const GRID_SPACE = 30;
 
 
@@ -95,7 +95,7 @@ async function convert() {
   gdReplace("[SONG DIFFICULTY]", chartDifficulty);
   gdReplace("[SONG BPM]", fnf.metadata.timeChanges[0].bpm.toLocaleString());
   gdReplace("[TOOL NAME]", "FNF2GD");
-  gdReplace("[TOOL VERSION]", "ver. 1.0.0");
+  gdReplace("[TOOL VERSION]", `ver. ${VERSION}`);
   
 
   function calculateXPos(noteTime, bpm) {
@@ -148,7 +148,10 @@ async function convert() {
   const gdlvl = generateGdlvl(level_name, level_desc, gd, song_id);
   fs.writeFile(output_file_path, gdlvl);
   
-  console.log("Saved level to", output_file_path, "size:", bytes(Buffer.byteLength(gdlvl), { decimalPlaces: 2 }));
+  const byteLength = Buffer.byteLength(gdlvl);
+  const formattedFileSize = bytes(byteLength, { decimalPlaces: 2 });
+
+  console.log("Saved level to", output_file_path, "size:", formattedFileSize);
 
   
 

@@ -1,4 +1,5 @@
 const fs = require("node:fs/promises");
+const JSZip = require("jszip");
 const path = require("path");
 const pako = require("pako");
 const yaml = require("js-yaml");
