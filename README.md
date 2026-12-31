@@ -16,9 +16,9 @@ Note that this script only has support for V-Slice chart files. Others like Psyc
 
 ### [**Click here to download the program!**](https://github.com/Muffin5671/fnf2gd/archive/refs/heads/main.zip)
 
-Open `config.yaml` in your text editor. You may need to download a text editor like Visual Studio Code to edit the file easier. There is commented information in the file to let you know what certain properties mean. Edit the properties to your liking.
+Unzip the program, locate `config.yaml` and open it in your text editor. You may need to download a text editor like Visual Studio Code to edit the file easier. There is commented information in the file to let you know what certain properties mean. Edit the properties to your liking.
 
-Once you have your preferred settings, open your computer's command line application, run `cd fnf2gd-main` to navigate to the program's folder, and run `node main.js`. This will run the program itself.
+Once you have your preferred settings, open your computer's command line application, run `cd fnf2gd-main` to navigate to the program's folder (you might have to run it a second time), and run `node main.js`. This will run the program itself.
 
 > [!NOTE]
 > If you delete the `config.yaml` file, you will have to redownload it from this repository. The program will not work without it.
