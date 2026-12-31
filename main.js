@@ -125,7 +125,7 @@ async function convert() {
       gd += sustainObjStr;
     }
     
-    if (config.debug.gd_log_objects) {
+    if (config.debug?.gd_log_objects ?? false) {
       console.log(`Placed ${note.d > 3 ? "an opponent" : "a player"} ${obj.name} note at X: ${calcXPos.toLocaleString()}, Y: ${obj.yPos.toLocaleString()}`);
     }
   });
@@ -136,10 +136,15 @@ async function convert() {
     const objStr = `1,${3624},2,${calcXPos},3,${45};1,914,2,${calcXPos},3,${45},31,${Buffer.from(event.e).toString("base64")},32,${0.25};`;
     gd += objStr;
 
-    if (config.debug.gd_log_objects) {
+    if (config.debug?.gd_log_objects ?? false) {
       console.log(`Placed a ${event.e} event at X: ${calcXPos.toLocaleString()}, Y: 45`);
     }
   });
+
+  if (config.debug?.gd_log_level ?? false) {
+    console.log("level data:", gd);
+    console.log();
+  }
 
 
   
@@ -147,6 +152,11 @@ async function convert() {
 
   const gdlvl = generateGdlvl(level_name, level_desc, gd, song_id);
   fs.writeFile(output_file_path, gdlvl);
+
+  if (config.debug?.gd_log_gdlvl ?? false) {
+    console.log("gdlvl file:", gdlvl);
+    console.log();
+  }
   
   const byteLength = Buffer.byteLength(gdlvl);
   const formattedFileSize = bytes(byteLength, { decimalPlaces: 2 });

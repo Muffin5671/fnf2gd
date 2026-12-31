@@ -14,8 +14,8 @@ fnf_settings:
   import_type: separate_files
     
   # Required if import_type is set to separate_files
-  metadata_file_path: bopeebo-metadata.json
-  chart_file_path: bopeebo-chart.json
+  metadata_file_path: song-metadata.json
+  chart_file_path: song-chart.json
     
   # Required if import_type is set to fnfc
   fnfc_file_path: song.fnfc
@@ -47,8 +47,9 @@ gd_settings:
 
 debug:
   # These are debug settings used by the creator.
+  # These can optionally be removed entirely
 
   gd_log_objects: false
-  gd_log_level: true
-  gd_log_compressed_level: true
+  gd_log_level: false
+  gd_log_gdlvl: false
 
